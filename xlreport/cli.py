@@ -29,11 +29,15 @@ def main(argv=None) -> int:
               f"{demo.n_conflicts} конфликтов номера, {demo.n_bad} битых строк")
         return 0
     try:
-        res = clean_rows(read_table(a.input))
+        source = Path(a.input)
+        output = Path(a.out)
+        if source.resolve() == output.resolve() or (output.exists() and source.samefile(output)):
+            raise ValueError("входной файл и отчёт должны иметь разные пути")
+        res = clean_rows(read_table(source))
+        build_report(res, output, a.title)
     except (ValueError, OSError) as e:
         print(f"Ошибка: {e}", file=sys.stderr)
         return 2
-    build_report(res, a.out, a.title)
     print(f"Прочитано строк: {res.total_rows}\n"
           f"В отчёте заказов: {len(res.orders)}\n"
           f"Удалено дубликатов: {res.duplicates}\n"
