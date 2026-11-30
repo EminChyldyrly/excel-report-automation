@@ -209,3 +209,20 @@ class Edge(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CliOutputTests(unittest.TestCase):
+    def test_build_preserves_its_input_file(self):
+        from contextlib import redirect_stderr
+        from io import StringIO
+
+        from xlreport.cli import main
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "input.xlsx"
+            original = b"source data"
+            path.write_bytes(original)
+            with redirect_stderr(StringIO()) as errors:
+                self.assertEqual(main(["build", str(path), "-o", str(path)]), 2)
+            self.assertIn("разные пути", errors.getvalue())
+            self.assertEqual(path.read_bytes(), original)
